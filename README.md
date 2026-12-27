@@ -12,7 +12,8 @@ Para probar con la API en tu máquina, crea un `.env` con `API_URL=http://127.0.
 
 - La búsqueda va en la dirección (`/?nombre=salma hayek`): se puede compartir y funciona sin JavaScript.
 - A la API le pregunta el servidor de la página (`src/routes/+page.server.ts`), no el navegador.
-  La imagen sí la pide el navegador, directo a `/foto/imagen`.
+  La imagen sí la pide el navegador, directo a `/foto/imagen`, con el archivo de la foto en la dirección
+  (`&foto=`): si para esa búsqueda cambia la foto, no se queda con la que ya tenía guardada.
 - Los dos colores del fondo están en `src/routes/+layout.svelte`.
 - shadcn-svelte ya está listo: `npx shadcn-svelte@latest add button -y`.
 

@@ -24,6 +24,9 @@ export const load: PageServerLoad = async ({ url }) => {
 		const r = await fetch(`${API}/foto?${consulta}`, { signal: AbortSignal.timeout(15_000) });
 		if (r.ok) {
 			const foto: Foto = await r.json();
+			// El navegador guarda un día lo que baja de cada dirección. Por eso la de la imagen dice qué foto
+			// es: si a esta búsqueda le toca otra, se baja la nueva y no sale la que ya tenía. La API lo ignora.
+			consulta.set('foto', foto.foto_url.split('/').pop()!);
 			return { nombre, foto, imagen: `${API}/foto/imagen?${consulta}` };
 		}
 		// 404: no hay nadie con ese nombre y foto. 422: lo que se escribió no es un nombre ("!!!").
