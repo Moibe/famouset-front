@@ -19,4 +19,4 @@ Para probar con la API en tu máquina, crea un `.env` con `API_URL=http://127.0.
 ## Deploy
 
 Cada push a `main` despliega al droplet (`.github/workflows/deploy.yml`): pm2 `famouset-front` en
-`127.0.0.1:5300`. nginx lo publica en `famouset.moibe.me` (repo `nx-routes`).
+`127.0.0.1:5300`. nginx lo publica en `famouset.splashmix.ink` (repo `nx-routes`).

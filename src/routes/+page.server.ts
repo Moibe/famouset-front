@@ -1,7 +1,7 @@
 import { env } from '$env/dynamic/private';
 import type { PageServerLoad } from './$types';
 
-const API = env.API_URL || 'https://famouset-api.moibe.me';
+const API = env.API_URL || 'https://famouset-api.splashmix.ink';
 
 type Foto = {
 	nombre: string;
