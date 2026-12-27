@@ -1,0 +1,36 @@
+import { env } from '$env/dynamic/private';
+import type { PageServerLoad } from './$types';
+
+const API = env.API_URL || 'https://famouset-api.moibe.me';
+
+type Foto = {
+	nombre: string;
+	descripcion: string | null;
+	foto_url: string;
+	autor: string | null;
+	licencia: string | null;
+	licencia_url: string | null;
+	fuente_url: string;
+};
+
+export const load: PageServerLoad = async ({ url }) => {
+	const nombre = (url.searchParams.get('nombre') ?? '').trim().slice(0, 100);
+	if (!nombre) return { nombre };
+
+	const consulta = new URLSearchParams({ nombre });
+	try {
+		// El fetch de Node, no el que da SvelteKit en `load`: ese arma un Request, y Node 22 ahí pierde
+		// el signal, así que el límite de tiempo nunca se cumplía.
+		const r = await fetch(`${API}/foto?${consulta}`, { signal: AbortSignal.timeout(15_000) });
+		if (r.ok) {
+			const foto: Foto = await r.json();
+			return { nombre, foto, imagen: `${API}/foto/imagen?${consulta}` };
+		}
+		// 404: no hay nadie con ese nombre y foto. 422: lo que se escribió no es un nombre ("!!!").
+		if (r.status === 404 || r.status === 422) return { nombre, error: 'no-esta' as const };
+		console.error(`La API contestó ${r.status} al buscar «${nombre}»`);
+	} catch (e) {
+		console.error(`No se pudo consultar la API al buscar «${nombre}»:`, e);
+	}
+	return { nombre, error: 'fallo' as const };
+};
