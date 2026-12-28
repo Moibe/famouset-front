@@ -29,7 +29,7 @@ export const load: PageServerLoad = async ({ url }) => {
 	try {
 		// El fetch de Node, no el que da SvelteKit en `load`: ese arma un Request, y Node 22 ahí pierde
 		// el signal, así que el límite de tiempo nunca se cumplía.
-		const r = await fetch(`${API}/foto?${consulta}`, { signal: AbortSignal.timeout(15_000) });
+		const r = await fetch(`${API}/foto?${consulta}`, { signal: AbortSignal.timeout(30_000) });
 		if (r.ok) {
 			const foto: Foto = await r.json();
 			// El navegador guarda un día lo que baja de cada dirección. Por eso la de la imagen dice qué foto
