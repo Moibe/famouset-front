@@ -28,12 +28,15 @@
 	);
 
 	// «interpreta a» + «James Bond», «interpreta al» + «Guasón», «le da la voz a la» + «Hormiga Atómica».
+	// Con un título también es «al» aunque el nombre venga sin artículo: «al Capitán América».
 	const papel = $derived.by(() => {
 		const personaje = data.foto?.personaje;
 		if (!personaje) return;
-		const [, articulo = '', resto = personaje.nombre] =
+		const [, articulo, resto = personaje.nombre] =
 			personaje.nombre.match(/^(el|la|los|las) (.+)$/i) ?? [];
-		const a = `a ${articulo.toLowerCase()}`.trim().replace(/^a el$/, 'al');
+		const titulo = /^(profesor|doctor|dr\.|señor|sr\.|capitán) /i.test(resto);
+		const cual = articulo?.toLowerCase() ?? (titulo ? 'el' : '');
+		const a = cual === 'el' ? 'al' : `a ${cual}`.trim();
 		return { ...personaje, nombre: resto, que: `${personaje.voz ? 'le da la voz' : 'interpreta'} ${a}` };
 	});
 </script>
