@@ -14,6 +14,8 @@ Para probar con la API en tu máquina, crea un `.env` con `API_URL=http://127.0.
 - A la API le pregunta el servidor de la página (`src/routes/+page.server.ts`), no el navegador.
   La imagen sí la pide el navegador, directo a `/foto/imagen`, con el archivo de la foto en la dirección
   (`&foto=`): si para esa búsqueda cambia la foto, no se queda con la que ya tenía guardada.
+- Con un personaje (`/?nombre=James Bond`) dice quién lo interpreta y liga a los demás actores
+  (`/?nombre=James Bond&actor=Roger Moore`).
 - Los dos colores del fondo están en `src/routes/+layout.svelte`.
 - shadcn-svelte ya está listo: `npx shadcn-svelte@latest add button -y`.
 

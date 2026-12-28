@@ -7,7 +7,8 @@
 
 	const EJEMPLOS = ['Salma Hayek', 'El Santo', 'Frida Kahlo', 'Cantinflas'];
 
-	const buscando = $derived(navigating.to?.url.searchParams.get('nombre'));
+	const destino = $derived(navigating.to?.url.searchParams);
+	const buscando = $derived(destino?.get('actor') || destino?.get('nombre'));
 
 	// Guardan cuál imagen ya cargó o falló: al cambiar de famoso dejan de coincidir solas.
 	let cargada = $state<string>();
@@ -25,6 +26,16 @@
 	const licencia = $derived(
 		data.foto?.licencia === 'Public domain' ? 'Dominio público' : data.foto?.licencia
 	);
+
+	// «interpreta a» + «James Bond», «interpreta al» + «Guasón», «le da la voz a la» + «Hormiga Atómica».
+	const papel = $derived.by(() => {
+		const personaje = data.foto?.personaje;
+		if (!personaje) return;
+		const [, articulo = '', resto = personaje.nombre] =
+			personaje.nombre.match(/^(el|la|los|las) (.+)$/i) ?? [];
+		const a = `a ${articulo.toLowerCase()}`.trim().replace(/^a el$/, 'al');
+		return { ...personaje, nombre: resto, que: `${personaje.voz ? 'le da la voz' : 'interpreta'} ${a}` };
+	});
 </script>
 
 <svelte:head>
@@ -34,7 +45,14 @@
 		<meta property="og:title" content={data.foto.nombre} />
 		<meta
 			property="og:description"
-			content={[data.foto.descripcion, `Foto: ${autor}`, licencia].filter(Boolean).join(' · ')}
+			content={[
+				data.foto.descripcion,
+				papel && `${papel.que} ${papel.nombre}`,
+				`Foto: ${autor}`,
+				licencia
+			]
+				.filter(Boolean)
+				.join(' · ')}
 		/>
 		<meta property="og:image" content={data.imagen} />
 	{:else}
@@ -67,6 +85,26 @@
 				<h1 class="cartel">{data.foto.nombre}</h1>
 				{#if data.foto.descripcion}
 					<p class="descripcion">{data.foto.descripcion}</p>
+				{/if}
+				{#if papel}
+					<p class="papel">
+						{papel.que}
+						{#if papel.articulo_url}
+							<a href={papel.articulo_url} target="_blank" rel="noopener">{papel.nombre}</a>
+						{:else}
+							{papel.nombre}
+						{/if}
+					</p>
+					{#if papel.otros.length}
+						<p class="otros">
+							También:
+							{#each papel.otros as otro, i}
+								{i ? ' · ' : ''}<a href="/?{new URLSearchParams({ nombre: data.nombre, actor: otro })}"
+									>{otro}</a
+								>
+							{/each}
+						</p>
+					{/if}
 				{/if}
 			</div>
 			<p class="credito">
@@ -166,6 +204,19 @@
 		font-size: 1.15rem;
 		color: rgba(255, 255, 255, 0.85);
 	}
+	.papel {
+		margin: 1.4rem 0 0;
+		font-size: 1.15rem;
+		overflow-wrap: anywhere;
+	}
+	.otros {
+		margin: 0.5rem 0 0;
+		line-height: 1.9;
+		color: rgba(255, 255, 255, 0.78);
+	}
+	.otros a {
+		white-space: nowrap;
+	}
 	.credito {
 		margin: 0;
 		font-size: 0.875rem;
@@ -173,12 +224,16 @@
 		color: rgba(255, 255, 255, 0.78);
 		overflow-wrap: anywhere;
 	}
-	.credito a {
+	.credito a,
+	.papel a,
+	.otros a {
 		color: inherit;
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
 	}
-	.credito a:hover {
+	.credito a:hover,
+	.papel a:hover,
+	.otros a:hover {
 		color: #fff;
 	}
 

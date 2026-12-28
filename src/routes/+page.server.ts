@@ -11,13 +11,21 @@ type Foto = {
 	licencia: string | null;
 	licencia_url: string | null;
 	fuente_url: string;
+	personaje: {
+		nombre: string;
+		voz: boolean;
+		articulo_url: string | null;
+		otros: string[];
+	} | null;
 };
 
 export const load: PageServerLoad = async ({ url }) => {
 	const nombre = (url.searchParams.get('nombre') ?? '').trim().slice(0, 100);
 	if (!nombre) return { nombre };
 
-	const consulta = new URLSearchParams({ nombre });
+	// Con un personaje: a cuál de los que lo interpretan. Sin él, la API da al más famoso.
+	const actor = (url.searchParams.get('actor') ?? '').trim().slice(0, 100);
+	const consulta = new URLSearchParams({ nombre, ...(actor && { actor }) });
 	try {
 		// El fetch de Node, no el que da SvelteKit en `load`: ese arma un Request, y Node 22 ahí pierde
 		// el signal, así que el límite de tiempo nunca se cumplía.
